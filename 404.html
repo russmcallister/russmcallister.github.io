@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Redirecting</title>
+<script>
+// /unlock/CODE  ->  /#/unlock/CODE
+(function () {
+  var p = location.pathname.split("/").filter(Boolean);
+  location.replace("/" + (p.length ? "#/" + p.join("/") : ""));
+})();
+</script></head>
+<body><p><a href="/">Open the companion website</a></p></body></html>
