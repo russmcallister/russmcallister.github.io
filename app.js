@@ -84,7 +84,8 @@
       tile("#/cards", "Printable question cards", "One inning per set, eight cards to a page, with the answer printed upside down.") +
       tile("#/score", "Scorekeeper", "Type in each player's runs and it adds them up, inning by inning.") +
       tile("#/sheets", "Line-score sheets", "Print more of the family scoresheets from the back of the book.") +
-      tile("#/updates", "Corrections and updates", "Fixes between editions, and a way to tell us about a mistake.") +
+      tile("#/updates", "Corrections and updates", "Fixes between editions, and anything that changed after printing.") +
+      tile("#/write", "Write to Russ", "Send a comment, report a mistake or suggest a question for the next edition.") +
       "</div>";
   }
   function tile(h, t, p) { return "<a class='tile' href='" + h + "'><h3>" + t + "</h3><p>" + p + "</p></a>"; }
@@ -220,20 +221,18 @@
 
   // corrections and updates
   function updates() {
-    var opts = CFG.innings.map(function (m) { return "<option>" + (m.n === "X" ? "Extra Innings" : ord(m.n)) + ": " + esc(m.title) + "</option>"; }).join("") + "<option>Stat sheets</option><option>Bucket list</option><option>Somewhere else</option>";
     app.innerHTML = "<h1>Corrections and updates</h1><p class='lead'>Every answer was checked against published sources, and figures are current to the end of the 2026 season. When we find a mistake, the fix goes here first and into the next edition.</p>" +
       "<h2>Corrections</h2>" + (CFG.corrections.length ? CFG.corrections.map(function (c) { return "<div class='upd'><b>" + esc(c.where) + "</b> · " + esc(c.date) + "<br>" + esc(c.text) + "</div>"; }).join("") : "<div class='upd'>No corrections so far for the 2027 Edition.</div>") +
       "<h2>Updates</h2>" + CFG.updates.map(function (u) { return "<div class='upd'><b>" + esc(u.date) + "</b><br>" + esc(u.text) + "</div>"; }).join("") +
-      "<h2>Spot a mistake?</h2>" + (CFG.contact ?
-        "<p>Tell us where it is and what you think is wrong. This opens an email to the author with your note filled in.</p>" +
-        "<label for='w'>Where</label><select id='w'>" + opts + "</select><label for='qn'>Question number (for example 4-17)</label><input class='txt' id='qn'>" +
-        "<label for='t'>What's wrong, and your source if you have one</label><textarea id='t'></textarea><div class='row'><button class='btn' id='send'>Write the email</button></div>" :
-        "<p>The report form is coming soon.</p>");
-    var b = document.getElementById("send");
-    if (b) b.onclick = function () {
-      var body = "Where: " + document.getElementById("w").value + "\nQuestion: " + document.getElementById("qn").value + "\n\n" + document.getElementById("t").value;
-      location.href = "mailto:" + CFG.contact + "?subject=" + encodeURIComponent("Blue Jays Trivia Book correction") + "&body=" + encodeURIComponent(body);
-    };
+      "<h2>Spot a mistake?</h2><p>Tell Russ where it is and what you think is wrong. If you have a source, add that too.</p><a class='btn' href='#/write'>Write to Russ</a>";
+  }
+
+  // write to the author (Google Form)
+  function writePage() {
+    app.innerHTML = "<h1>Write to Russ</h1><p class='lead'>Say what you thought of the book, report a mistake, or suggest a question for the next edition.</p>" +
+      "<p>For a mistake, please give the inning and question number, such as 4-17.</p>" +
+      "<div class='row'><a class='btn' href='" + esc(CFG.form) + "' target='_blank' rel='noopener'>Open the message form</a></div>" +
+      "<p>The form opens in a new tab and runs on Google Forms. You don't need to sign in, and leaving your email is optional. Messages are private and are not posted on this site.</p>";
   }
 
   // unlock page
@@ -271,6 +270,7 @@
       case "sheets": return sheets();
       case "score": return score();
       case "updates": return updates();
+      case "write": return writePage();
       case "unlock": return unlockPage(p[1]);
       default: return home();
     }
